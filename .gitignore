@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+
+# nested git repos (not part of this repo)
+refs/SymmetryBook/
+Seminar 1/
+
+# local backups and editor state
+.backup-before-hott-convention/
+.obsidian/
+
+# build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+_build/
+*.agdai

@@ -1,0 +1,812 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{amber}{RGB}{217,119,6}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=teal!70!black]{hyperref}
+
+% Theorem environments
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{construction}[definition]{Construction}
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{principle}[definition]{Principle}
+
+% Notation shortcuts
+\newcommand{\Set}{\mathrm{Set}}
+\newcommand{\Prop}{\mathrm{Prop}}
+\newcommand{\Group}{\mathrm{Group}}
+\newcommand{\Torsor}{\mathrm{Torsor}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Sub}{\mathrm{Sub}}
+\newcommand{\Mono}{\mathrm{Mono}}
+\newcommand{\Tot}{\mathrm{Tot}}
+\newcommand{\isSet}{\mathrm{isSet}}
+\newcommand{\isProp}{\mathrm{isProp}}
+\newcommand{\isGrpd}{\mathrm{isGrpd}}
+\newcommand{\isContr}{\mathrm{isContr}}
+\newcommand{\isConn}{\mathrm{isConn}}
+\newcommand{\isEquiv}{\mathrm{isEquiv}}
+\newcommand{\isMono}{\mathrm{isMono}}
+\newcommand{\isTrans}{\mathrm{isTrans}}
+\newcommand{\sh}{\mathrm{sh}}
+\newcommand{\refl}{\mathrm{refl}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\trp}{\mathrm{trp}}
+\newcommand{\idtoeqv}{\mathrm{idtoeqv}}
+\newcommand{\ua}{\mathrm{ua}}
+\newcommand{\happly}{\mathrm{happly}}
+\newcommand{\pt}{\mathrm{pt}}
+\newcommand{\fst}{\mathrm{fst}}
+\newcommand{\UU}{\mathcal{U}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Trunc}[1]{\lVert #1\rVert}
+\newcommand{\ptdto}{\to_*}
+\newcommand{\Sym}{\mathrm{Sym}}
+\renewcommand{\Im}{\mathrm{Im}}
+
+% Roadmap annotations
+\newcommand{\book}[1]{\par\noindent{\small\textcolor{teal!70!black}{\textbf{Book:} #1}}}
+\newcommand{\usedin}[1]{\par\noindent{\small\textcolor{amber!80!black}{\textbf{Used in:} #1}}}
+\newcommand{\task}[1]{\par\noindent{\small\textcolor{red!70!black}{\textbf{Your task:} #1}}}
+
+\title{\textbf{Cayley's Theorem in Univalent Mathematics}\\
+\large A Complete Dependency Roadmap for Theorem 5.6.1}
+\author{\textbf{Textbook:} \emph{Symmetry} (Bezem, Buchholtz, Cagne, Dundas, Grayson)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In classical algebra, Cayley's theorem says that every group is isomorphic to a subgroup of a symmetric group. In \emph{Symmetry}, a group $G$ is a pointed connected groupoid $(BG,\sh_G)$, and Cayley's theorem (Theorem 5.6.1) says that the \emph{regular representation} $\rho_G : \Hom(G,\Sigma_{UG})$ is a monomorphism: ``any symmetry is a symmetry in $\Set$''.
+This document lists \emph{every} lemma you need, from the foundations of Chapter~2 up to Theorem 5.6.1. Each one comes with a precise statement in the book's conventions, the book reference, a proof sketch, and where it is used. It assembles three proofs (the torsor proof of the book, the fiber proof of Remark 5.6.2, and a direct computational proof). Finally, it explains how the result gives the classical ``subgroup of a symmetric group'' statement.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Conventions (read this first)}
+%==============================================================================
+
+The book has several conventions that differ from other HoTT texts. Most sign and direction errors in proofs about Cayley's theorem come from mixing them up. This document uses the book's conventions with \emph{one exception}: path composition is written in the HoTT book's order (item~1), not in \emph{Symmetry}'s. Every formula taken from \emph{Symmetry} has had its concatenations reversed.
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Path composition is written left to right (HoTT book order).} For $p : x = y$ and $q : y = z$ we write $p \cdot q : x = z$ (``first $p$, then $q$''), in diagrammatic order. The inverse of $p$ is $p^{-1} : y = x$. \emph{Symmetry} (\S2.5) writes the same path as $q \cdot p$; when reading the book, reverse every concatenation. Consequences: transport turns concatenation into reversed composition, $\trp(p \cdot q) = \trp(q) \circ \trp(p)$, so $G$-sets are \emph{right} actions (Definition~\ref{def:gset}), and concatenation in $U\Sigma_S$ is diagrammatic composition of permutations (Definition~\ref{def:perm}).
+  \item \textbf{Fibers point \emph{into} the value.} For $f : A \to B$ and $b : B$,
+  \[ f^{-1}(b) :\equiv \sum_{a:A} \bigl(b = f(a)\bigr). \qquad\text{(Definition 2.9.3)}\]
+  \item \textbf{Pointed maps.} A pointed map $(A,a) \ptdto (B,b)$ is a pair $f \equiv (f_\div, f_\pt)$ with $f_\div : A \to B$ and $f_\pt : b = f_\div(a)$. (Definition 2.21.1)
+  \item \textbf{Loops of a pointed map.} For $f : A \ptdto B$, the induced map on loops is
+  \[ \Omega f : (\pt_A = \pt_A) \to (\pt_B = \pt_B), \qquad \Omega f(p) :\equiv f_\pt \cdot \ap_{f}(p) \cdot f_\pt^{-1}. \qquad\text{(Definition 4.4.3)}\]
+  If $f_\pt \equiv \refl$, then $\Omega f = \ap_f$ (Remark 4.4.4).
+  \item \textbf{Injections.} A function is an \emph{injection} if all its fibers are propositions (Definition 2.17.2). Between \emph{sets} this is the usual condition $f(a) = f(a') \to a = a'$ (Lemma~\ref{lem:inj-sets}).
+  \item \textbf{The family $\PP_{-}$.} For $y : BG$, $\PP_y(z) :\equiv (y = z)$. The \emph{principal torsor} is $\PP_{\sh_G}$ (Example 5.2.4, Equation (5.2.1)). Transport in $\PP_{-}(x)$ along $q : y = z$ sends $p : y = x$ to $q^{-1} \cdot p : z = x$ (Remark 5.5.5).
+\end{enumerate}
+
+\begin{remark}[Two easy-to-confuse formulas]
+The regular representation is $B\rho_G(z) :\equiv \PP_z(\sh_G) \equiv (z = \sh_G)$, \emph{not} $(\sh_G = z)$. With this choice, the induced map on symmetries is $U\rho_G(g) = (x \mapsto g^{-1} \cdot x)$, left multiplication by the inverse (in the book's order this reads $x \cdot g^{-1}$, right multiplication). The book explains the choice in the footnote after Remark 5.6.2: choosing $\PP_{\sh_G}$ instead gives $x \mapsto x \cdot g$, but then the factorization triangle of the proof only commutes if $\ev_{\sh_G}$ is pointed by the inversion map.
+\end{remark}
+
+\paragraph{How to read the entries.} Every result below has three annotations.
+\textcolor{teal!70!black}{\textbf{Book}} gives the reference in the version of the book in \texttt{refs/}.
+\textcolor{amber!80!black}{\textbf{Used in}} says where the result is needed.
+\textcolor{red!70!black}{\textbf{Your task}} says whether you should be able to \emph{prove} it, or only \emph{understand and apply} it (axioms, and results whose proofs are long and not specific to Cayley).
+
+\newpage
+%==============================================================================
+\section{The target and the shape of the argument}
+%==============================================================================
+
+\begin{theorem}[Cayley, Theorem 5.6.1]\label{thm:cayley}
+For any group $G$, the homomorphism $\rho_G : \Hom(G, \Sigma_{UG})$ classified by
+\[
+  B\rho_G :\equiv \PP_{-}(\sh_G) : BG \to B\Sigma_{UG} \equiv \Set_{(UG)}, \qquad z \mapsto (z = \sh_G),
+\]
+pointed by $\refl_{UG} : UG = (\sh_G = \sh_G)$, is a monomorphism.
+\end{theorem}
+
+\noindent The argument has three layers.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Reduction} (\S\ref{sec:reduction}). By Corollary 2.17.9(2), $\rho_G$ is a monomorphism if and only if $B\rho_G$ is a set bundle. So it is enough to show that every fiber $B\rho_G^{-1}(S)$ is a set.
+  \item \textbf{Fibers are sets.} There are two ways to show this.
+  \begin{itemize}
+    \item \emph{Torsor proof} (the book's proof, \S\ref{sec:torsor-proof}). Factor $B\rho_G = \ev_{\sh_G} \circ \PP_{-}$, where $\PP_{-} : BG \simeq \Torsor_G$ (Theorem 5.5.7). Each fiber of $\ev_{\sh_G}$ is a subtype of the pointed mapping type $BG \ptdto (\Set, S)$, which is a set (Lemma 4.4.12, footnote 20).
+    \item \emph{Fiber proof} (Remark 5.6.2, \S\ref{sec:fiber-proof}). Compute the paths in $B\rho_G^{-1}(S)$ directly, and use connectedness of $BG$ to show that they form a proposition.
+  \end{itemize}
+  \item \textbf{Direct proof} (\S\ref{sec:direct-proof}). Compute $U\rho_G(g) = (x \mapsto g^{-1}\cdot x)$ and evaluate at $\refl_{\sh_G}$. This avoids the set-bundle reduction altogether.
+\end{enumerate}
+Section~\ref{sec:classical} then explains why the theorem is the classical statement ``$G$ is isomorphic to a subgroup of $\Sym(UG)$''.
+
+\newpage
+%==============================================================================
+\section{Foundations (Chapter 2)}\label{sec:foundations}
+%==============================================================================
+
+\subsection{Paths, transport, and $\Sigma$-types}
+
+\begin{definition}[Path algebra]\label{def:paths}
+Identity types $x = y$, $\refl_x$, path induction, inversion, concatenation, the groupoid laws, $\ap_f : (x = y) \to (f(x) = f(y))$ and transport $\trp^P(p) : P(x) \to P(y)$.
+\book{\S2.5 (Definitions 2.5.1, 2.5.2, 2.5.4), Definition 2.6.1 ($\ap$), Exercise 2.5.3 (groupoid laws).}
+\usedin{everything.}
+\task{prove the groupoid laws and functoriality of $\ap$ ($\ap_f(p\cdot q) = \ap_f(p)\cdot\ap_f(q)$) by path induction.}
+\end{definition}
+
+\begin{lemma}[Paths in $\Sigma$-types]\label{lem:sigma-paths}
+For a family $B(x)$ over $A$ and $(a,b), (a',b') : \sum_{x:A} B(x)$,
+\[ \bigl((a,b) = (a',b')\bigr) \;\simeq\; \sum_{q : a = a'} \bigl(\trp^B(q)(b) = b'\bigr). \]
+\book{Lemma 2.10.3.}
+\usedin{Construction~\ref{con:fib-ap}, the fiber proof (\S\ref{sec:fiber-proof}), Lemma~\ref{lem:subtype-paths}.}
+\task{prove (define both maps by path induction).}
+\end{lemma}
+
+\begin{lemma}[Transport in identity families]\label{lem:trp-paths}
+Let $f, g : X \to Y$ and $Z(x) :\equiv (f(x) = g(x))$. For $e : x = x'$ and $i : f(x) = g(x)$,
+\[ \trp^Z(e)(i) = \ap_f(e)^{-1} \cdot i \cdot \ap_g(e). \]
+Special cases (with $a$ a fixed point):
+\[
+\trp^{\,z \mapsto (a = z)}(e)(i) = i \cdot e, \qquad
+\trp^{\,z \mapsto (z = a)}(e)(i) = e^{-1} \cdot i, \qquad
+\trp^{\,z \mapsto (a = h(z))}(e)(i) = i \cdot \ap_h(e).
+\]
+\book{Construction 2.14.3, Exercise 2.14.4.}
+\usedin{Construction~\ref{con:fib-ap}, Remark 5.5.5 (transport in $\PP_-$), Lemma~\ref{lem:yoneda}, Lemma~\ref{lem:urho}, \S\ref{sec:fiber-proof}.}
+\task{prove (path induction on $e$).}
+\end{lemma}
+
+\begin{lemma}[Transport commutes with fiberwise maps]\label{lem:naturality}
+Let $P, Q$ be families over $A$ and $h : \prod_{x:A} P(x) \to Q(x)$. For $e : x = x'$ and $u : P(x)$,
+\[ \trp^Q(e)\bigl(h_x(u)\bigr) = h_{x'}\bigl(\trp^P(e)(u)\bigr). \]
+\book{Immediate by path induction; this is the naturality used implicitly in Lemma 5.5.6 and Exercise 3.5.4.}
+\usedin{Lemma~\ref{lem:yoneda}.}
+\task{prove.}
+\end{lemma}
+
+\begin{lemma}[$\idtoeqv$ of $\ap$ is transport]\label{lem:idtoeqv-ap}
+For a family $X : A \to \UU$ and $q : a = a'$, $\idtoeqv(\ap_X(q)) = \trp^X(q)$ as functions $X(a) \to X(a')$.
+Also $\idtoeqv(p \cdot q) = \idtoeqv(q) \circ \idtoeqv(p)$ (note the reversal).
+\book{Definition 2.13.1, Definition 5.2.1 (``$\trp_X(q)$ is also denoted $X(q)$''), Remark 5.5.5.}
+\usedin{Lemma~\ref{lem:urho} (direct proof), \S\ref{sec:fiber-proof}.}
+\task{prove (path induction).}
+\end{lemma}
+
+\subsection{Equivalences, contraction, and fibers}
+
+\begin{definition}[Contractible types, fibers, equivalences]
+$\isContr(X)$; the fiber $f^{-1}(b) :\equiv \sum_a (b = f(a))$; $f$ is an equivalence if every fiber is contractible.
+\book{Definitions 2.9.1, 2.9.3, 2.9.4, 2.9.5.}
+\usedin{everything.}
+\task{understand.}
+\end{definition}
+
+\begin{lemma}[Quasi-inverses give equivalences]\label{lem:qinv}
+If $g : B \to A$ satisfies $g(f(a)) = a$ and $f(g(b)) = b$ for all $a, b$, then $f$ is an equivalence.
+\book{Construction 2.9.9.}
+\usedin{Lemma~\ref{lem:yoneda}, Lemma~\ref{lem:fiber-reindex}.}
+\task{understand and apply (the proof is in HoTT Book Ch.~4).}
+\end{lemma}
+
+\begin{lemma}[Contracting away a singleton]\label{lem:contract}
+For $a : A$ and a family $B(x, i)$ over $x : A$, $i : a = x$,
+\[ \sum_{x:A}\sum_{i : a = x} B(x,i) \;\simeq\; B(a, \refl_a). \]
+In particular $\sum_{x:A} (a = x)$ is contractible.
+\book{Lemma 2.9.2, Lemma 2.9.10, Corollary 2.9.11.}
+\usedin{Construction 2.25.6 (families vs.\ bundles), Lemma~\ref{lem:fiber-reindex}, \S\ref{sec:classical}.}
+\task{prove.}
+\end{lemma}
+
+\begin{lemma}[Reindexing and fibers along equivalences]\label{lem:fiber-reindex}
+\begin{enumerate}
+  \item If $e : X \to Y$ is an equivalence and $B$ is a family over $Y$, then $\sum_{x:X} B(e(x)) \simeq \sum_{y:Y} B(y)$.
+  \item Hence, if $e : A \to A'$ is an equivalence and $g : A' \to B$, then $(g \circ e)^{-1}(b) \simeq g^{-1}(b)$ for all $b$.
+  \item Dually, if $c : B \to B'$ is an equivalence and $h : A \to B$, then $(c \circ h)^{-1}(b') \simeq h^{-1}(c^{-1}(b'))$.
+\end{enumerate}
+\book{Exercise 2.9.12 (part 1). Parts 2 and 3 are one-line consequences.}
+\usedin{Lemma~\ref{lem:mono-setbundle} (part 3), the torsor proof (part 2).}
+\task{prove. For part 3, use that $(b' = c(y)) \simeq (c^{-1}(b') = y)$ because $\ap_c$ is an equivalence.}
+\end{lemma}
+
+\subsection{Function extensionality and univalence}
+
+\begin{principle}[Function extensionality]\label{pri:funext}
+$\happly : (f = g) \to \prod_x (f(x) = g(x))$ is an equivalence.
+\book{Principle 2.9.18.}
+\usedin{Lemma~\ref{lem:ptd-map-paths}, Lemma~\ref{lem:ptd-maps-set}, Lemma~\ref{lem:yoneda}, Lemma~\ref{lem:family-paths}.}
+\task{understand and apply (axiom).}
+\end{principle}
+
+\begin{principle}[Univalence]\label{pri:ua}
+$\idtoeqv : (X = Y) \to (X \simeq Y)$ is an equivalence; its inverse is $\ua$.
+\book{Principle 2.13.2.}
+\usedin{Lemma~\ref{lem:set-grpd}, Lemma~\ref{lem:family-paths}, the permutation group $\Sigma_S$, \S\ref{sec:fiber-proof}, \S\ref{sec:direct-proof}.}
+\task{understand and apply (axiom).}
+\end{principle}
+
+\begin{lemma}[Paths between families of types]\label{lem:family-paths}
+For $P, Q : A \to \UU$,
+\[ (P = Q) \;\simeq\; \prod_{x:A} \bigl(P(x) = Q(x)\bigr) \;\simeq\; \prod_{x:A} \bigl(P(x) \simeq Q(x)\bigr), \]
+and the composite sends $f$ to $x \mapsto \trp^{X \mapsto X(x)}(f)$.
+Two equivalences are equal iff their underlying functions are equal (being an equivalence is a proposition, Lemma 2.15.7-style, HoTT Book Thm.~4.3.2).
+\book{Principle 2.9.18 + Principle 2.13.2; used in Remark 5.5.5.}
+\usedin{Lemma~\ref{lem:yoneda}.}
+\task{prove from the two principles.}
+\end{lemma}
+
+\subsection{Levels: propositions, sets, groupoids}
+
+\begin{definition}[Truncation levels]\label{def:hlevels}
+$\isProp(A) :\equiv \prod_{x,y:A} (x = y)$, $\isSet(A) :\equiv \prod_{x,y} \isProp(x = y)$, $\isGrpd(A) :\equiv \prod_{x,y} \isSet(x = y)$.
+\book{\S2.15, Definition 2.15.1.}
+\task{understand.}
+\end{definition}
+
+\begin{lemma}[Closure properties]\label{lem:closure}
+\begin{enumerate}
+  \item Every proposition is a set; levels are cumulative. (Lemma 2.15.2)
+  \item $\Pi$, $\Sigma$ and $\times$ of $n$-types are $n$-types; $\prod_x P(x)$ is a proposition when each $P(x)$ is. (Lemmas 2.15.4, 2.15.5)
+  \item $\isContr(A)$, $\isProp(A)$, $\isSet(A)$, $\isGrpd(A)$ are propositions. (Lemma 2.15.7)
+\end{enumerate}
+\book{\S2.15.}
+\usedin{everywhere a level is computed.}
+\task{prove 1 and 2 for $n \le 1$; understand 3.}
+\end{lemma}
+
+\begin{lemma}[Subtypes]\label{lem:subtype-paths}
+Let $P : A \to \Prop$ and $A_P :\equiv \sum_{x:A} P(x)$.
+\begin{enumerate}
+  \item $\ap_\fst : \bigl((x,u) = (x',u')\bigr) \to (x = x')$ is an equivalence. (Lemma 2.20.4)
+  \item If $A$ is an $n$-type ($n \ge -1$), so is $A_P$. In particular a subtype of a set is a set. (Corollary 2.20.12)
+\end{enumerate}
+\book{Lemma 2.20.4, Corollary 2.20.12.}
+\usedin{Torsors form a groupoid, $\Set_{(S)}$, the torsor proof (step~\ref{step:subtype}), \S\ref{sec:fiber-proof}.}
+\task{prove (part 1 from Lemma~\ref{lem:sigma-paths}).}
+\end{lemma}
+
+\begin{lemma}[$\Set$ is a groupoid]\label{lem:set-grpd}
+If $X$ and $Y$ are sets, then $X \simeq Y$ and $X = Y$ are sets. Hence $\Set$ is a groupoid, and so is every component $\Set_{(S)}$ and every function type $A \to \Set$.
+\book{Lemma 2.22.1(2); Lemma 3.3.2.}
+\usedin{Lemma~\ref{lem:ptd-maps-set} applied to $Y = \Set$, the torsor proof, Theorem~\ref{thm:BG-torsor}.}
+\task{prove: by univalence $(X = Y) \simeq (X \simeq Y)$, which is a subtype of the set $X \to Y$.}
+\end{lemma}
+
+\subsection{Truncation and connectedness}
+
+\begin{definition}[Propositional truncation and connectedness]\label{def:conn}
+$\Trunc{A}$ is the propositional truncation; to prove a \emph{proposition} from $\Trunc{A}$ you may assume an element of $A$.
+$A$ is \emph{connected} if $\Trunc{A}$ and $\prod_{x,y:A}\Trunc{x = y}$. The component of $a$ is $A_{(a)} :\equiv \sum_{x:A} \Trunc{a = x}$.
+\book{Definitions 2.16.1, 2.16.8.}
+\task{understand.}
+\end{definition}
+
+\begin{lemma}[Connected induction]\label{lem:conn-ind}
+Let $(A,a)$ be pointed and connected and $P : A \to \Prop$. If $P(a)$ holds, then $P(x)$ holds for all $x : A$. The same holds for families of propositions in several variables, e.g.\ $P : A \to A \to \Prop$ with $P(a,a)$.
+\book{Exercise 2.16.9.}
+\usedin{Corollary~\ref{cor:fib-ap}, Lemma~\ref{lem:ptd-maps-set}, Corollary~\ref{cor:conn-equiv}, \S\ref{sec:fiber-proof}, $\rho_G$ well defined.}
+\task{prove. Given $x$, you have $\Trunc{a = x}$; since the goal $P(x)$ is a proposition, assume $p : a = x$ and transport. \textbf{This only works for propositions}, which is why every ``without loss of generality $z \equiv \sh_G$'' in the proofs is preceded by ``this is a proposition''.}
+\end{lemma}
+
+\subsection{Injections and the fibers of $\ap$}
+
+\begin{construction}[Paths in a fiber are fibers of $\ap$]\label{con:fib-ap}
+Let $f : A \to B$, $b : B$, and $z \equiv (a,p)$, $z' \equiv (a',p')$ in $f^{-1}(b)$, so $p : b = f(a)$ and $p' : b = f(a')$. Then
+\[ (z = z') \;\simeq\; \ap_f^{-1}\bigl(p^{-1} \cdot p'\bigr), \qquad\text{where } \ap_f : (a = a') \to (f(a) = f(a')). \]
+\book{Construction 2.17.7, Equation (2.17.1).}
+\usedin{Lemma~\ref{lem:inj-ap}, Corollary~\ref{cor:fib-ap}, hence the whole reduction.}
+\task{prove. Chain:
+$(z = z') \simeq \sum_{q : a = a'} \trp^{\,x \mapsto (b = f(x))}(q)(p) = p'$ (Lemma~\ref{lem:sigma-paths})
+$\simeq \sum_q p\cdot \ap_f(q) = p'$ (Lemma~\ref{lem:trp-paths})
+$\simeq \sum_q p^{-1}\cdot p' = \ap_f(q)$ (path algebra)
+$\equiv \ap_f^{-1}(p^{-1}\cdot p')$.}
+\end{construction}
+
+\begin{lemma}[Injections and $\ap$]\label{lem:inj-ap}
+$f : A \to B$ is an injection iff every $\ap_f : (a = a') \to (f(a) = f(a'))$ is an equivalence.
+\book{Lemma 2.17.8.}
+\usedin{Corollary~\ref{cor:fib-ap}(1) for $n = -2$, Lemma~\ref{lem:subtype-paths}, Corollary~\ref{cor:conn-equiv}.}
+\task{prove from Construction~\ref{con:fib-ap}.}
+\end{lemma}
+
+\begin{lemma}[Injections between sets]\label{lem:inj-sets}
+If $A$ and $B$ are sets, then $f : A \to B$ is an injection iff $f(a) = f(a') \to a = a'$ for all $a, a'$.
+\book{Footnote to Lemma 2.17.8.}
+\usedin{\S\ref{sec:direct-proof}, \S\ref{sec:classical}.}
+\task{prove. ($\Rightarrow$) $(a, \refl)$ and $(a', e)$ lie in one fiber, so they are equal; project. ($\Leftarrow$) two elements $(a,p), (a',p')$ of $f^{-1}(b)$ have $a = a'$, and the remaining equation lives in the set $B$.}
+\end{lemma}
+
+\begin{corollary}[The key bridge]\label{cor:fib-ap}
+Let $f : A \to B$.
+\begin{enumerate}
+  \item All fibers of $f$ are $(n{+}1)$-types iff all fibers of every $\ap_f : (x = x') \to (f(x) = f(x'))$ are $n$-types.
+  \item If $A$ is connected and $a : A$: all fibers of $f$ are $(n{+}1)$-types iff all fibers of $\ap_f : (a = a) \to (f(a) = f(a))$ are $n$-types.
+\end{enumerate}
+\book{Corollary 2.17.9(1),(2).}
+\usedin{Lemma~\ref{lem:mono-setbundle}, i.e.\ the reduction of Cayley to set bundles.}
+\task{\textbf{prove the case $n = 0$ in full}; it is the heart of the reduction.
+(1) By Construction~\ref{con:fib-ap}, the identity types of $f^{-1}(b)$ are exactly fibers of $\ap_f$ over paths of the form $p^{-1}\cdot p'$, and every $r : f(x) = f(x')$ has this form (take $b :\equiv f(x)$, $p :\equiv \refl$, $p' :\equiv r$).
+(2) ``All fibers of $\ap_f : (x = x') \to (f(x) = f(x'))$ are props'' is a proposition in $(x, x')$, so by Lemma~\ref{lem:conn-ind} it suffices to check $x \equiv x' \equiv a$.}
+\end{corollary}
+
+\begin{corollary}[Equivalences between connected types]\label{cor:conn-equiv}
+If $A$, $B$ are connected and $a : A$, then $f : A \to B$ is an equivalence iff $\ap_f : (a = a) \to (f(a) = f(a))$ is an equivalence.
+\book{Corollary 2.17.9(3),(4), using Lemma 2.17.4 / Corollary 2.17.5 (injective + surjective $\Rightarrow$ equivalence).}
+\usedin{Theorem~\ref{thm:BG-torsor}.}
+\task{understand the proof: by connected induction every $\ap_f$ is an equivalence, so $f$ is an injection (Lemma~\ref{lem:inj-ap}); it is surjective because $B$ is connected and $A$ is inhabited.}
+\end{corollary}
+
+\subsection{Pointed maps and set bundles}
+
+\begin{lemma}[Paths between pointed maps]\label{lem:ptd-map-paths}
+For pointed maps $f, g : X \ptdto Y$,
+\[ (f = g) \;\simeq\; \sum_{h : \prod_{x} f_\div(x) = g_\div(x)} \bigl(f_\pt \cdot h(\pt_X) = g_\pt\bigr). \]
+\book{Construction 2.21.8.}
+\usedin{Lemma~\ref{lem:ptd-maps-set}.}
+\task{prove (Lemma~\ref{lem:sigma-paths}, function extensionality, Lemma~\ref{lem:trp-paths}).}
+\end{lemma}
+
+\begin{definition}[Set bundles]\label{def:setbundle}
+$f : A \to B$ is a \emph{set bundle} if every fiber $f^{-1}(b)$ is a set.
+By Construction 2.25.6(3), set bundles over $B$ are the same as families $B \to \Set$: $f \mapsto f^{-1}$, with inverse $P \mapsto (\sum_{b} P(b), \fst)$.
+\book{Definition 3.3.1, Construction 2.25.6, Lemma 3.3.2.}
+\usedin{the statement of the reduction; \S\ref{sec:classical}.}
+\task{understand; prove $\fst^{-1}(b) \simeq P(b)$ (Lemma~\ref{lem:contract}).}
+\end{definition}
+
+\newpage
+%==============================================================================
+\section{Groups and homomorphisms (Chapter 4)}\label{sec:groups}
+%==============================================================================
+
+\begin{definition}[Groups]\label{def:group}
+A group $G$ is (a wrapped copy of) a pointed connected groupoid $BG \equiv (BG_\div, \sh_G)$. Its symmetries are $UG :\equiv (\sh_G = \sh_G)$, which is a \emph{set} because $BG$ is a groupoid. The operation is concatenation $g \cdot h$ (``first $g$, then $h$''), the unit is $\refl_{\sh_G}$, the inverse is $p \mapsto p^{-1}$.
+\book{Definitions 4.2.5, 4.2.8, 4.2.11; Lemma 4.3.3 (the abstract group of $G$).}
+\usedin{everything.}
+\task{understand; check that $UG$ is a set.}
+\end{definition}
+
+\begin{definition}[Automorphism groups and permutation groups]\label{def:perm}
+For $a : A$ in a groupoid, $\Aut_A(a)$ has classifying type $(A_{(a)}, a)$. For a set $S$, the permutation group is $\Sigma_S :\equiv \Aut_\Set(S)$, so
+\[ B\Sigma_S \equiv \Set_{(S)} \equiv \sum_{X : \Set} \Trunc{S = X}, \qquad U\Sigma_S \equiv \bigl((S,!) = (S,!)\bigr) \simeq (S = S) \simeq (S \simeq S). \]
+The last two steps are Lemma~\ref{lem:subtype-paths}(1) and univalence; concatenation becomes \emph{diagrammatic} composition by Lemma~\ref{lem:idtoeqv-ap}: $p \cdot q \mapsto \idtoeqv(q) \circ \idtoeqv(p)$, so $U\Sigma_S \cong (\Sym(S), \mathbin{;})$ with $\sigma \mathbin{;} \tau :\equiv \tau \circ \sigma$.
+\book{Definition 4.2.10, Example 4.2.20.}
+\usedin{statement of Theorem~\ref{thm:cayley}, \S\ref{sec:direct-proof}, \S\ref{sec:classical}.}
+\task{prove that $\Set_{(S)}$ is a pointed connected groupoid (Lemmas~\ref{lem:subtype-paths}, \ref{lem:set-grpd}, Exercise 2.16.9).}
+\end{definition}
+
+\begin{definition}[Homomorphisms]\label{def:hom}
+$\Hom(G,H)$ is a wrapped copy of $BG \ptdto BH$. For $f : \Hom(G,H)$,
+\[ Uf :\equiv \Omega Bf : UG \to UH, \qquad Uf(g) = Bf_\pt \cdot \ap_{Bf}(g) \cdot Bf_\pt^{-1}. \]
+$Uf$ preserves $\refl$, inverses and concatenation. $f$ is an isomorphism if $Bf$ is an equivalence (equivalently, if $Uf$ is a bijection).
+\book{Definitions 4.4.2, 4.4.3, 4.4.5, Lemma 4.4.6, Definition 4.4.7.}
+\usedin{Lemma~\ref{lem:mono-setbundle}, \S\ref{sec:direct-proof}.}
+\task{prove Lemma 4.4.6 (path induction on the pointing path).}
+\end{definition}
+
+\begin{lemma}[Pointed maps from connected types into groupoids form a set]\label{lem:ptd-maps-set}
+If $X$ is a pointed connected type and $Y$ is a pointed groupoid, then $X \ptdto Y$ is a set. In particular $\Hom(G,H)$ is a set.
+\book{Lemma 4.4.12 and its footnote 20.}
+\usedin{the torsor proof (step~\ref{step:ptdset}).}
+\task{\textbf{prove in full}. Let $f, g : X \ptdto Y$. By Lemma~\ref{lem:ptd-map-paths}, $f = g$ is equivalent to the type of pairs $(h, \alpha)$ with $h : \prod_x f(x) = g(x)$ and $\alpha : f_\pt\cdot h(\pt_X) = g_\pt$. Take two such pairs $(h,\alpha)$ and $(j,\beta)$.
+\begin{itemize}[nosep]
+  \item $\alpha$ and $\beta$ live in an identity type of $\pt_Y = g(\pt_X)$, a set because $Y$ is a groupoid. So they live in a proposition, and it suffices to show $h = j$.
+  \item By function extensionality, $h = j$ iff $\prod_x h(x) = j(x)$. Each $h(x) = j(x)$ is a proposition, since $f(x) = g(x)$ is a set. So by connected induction it suffices to check $x \equiv \pt_X$.
+  \item At the base point, $h(\pt_X) = f_\pt^{-1} \cdot g_\pt = j(\pt_X)$ by $\alpha$ and $\beta$.
+\end{itemize}
+Hence $f = g$ is a proposition.}
+\end{lemma}
+
+\newpage
+%==============================================================================
+\section{Monomorphisms are set bundles}\label{sec:reduction}
+%==============================================================================
+
+\begin{definition}[Monomorphism]\label{def:mono}
+$i : \Hom(H,G)$ is a \emph{monomorphism} if $Ui : UH \to UG$ is an injection (all its fibers are propositions). Since $UH$ and $UG$ are sets, this is the ordinary condition $Ui(g) = Ui(g') \to g = g'$ (Lemma~\ref{lem:inj-sets}).
+\book{Definition 5.3.13.}
+\usedin{statement of Theorem~\ref{thm:cayley}.}
+\task{understand.}
+\end{definition}
+
+\begin{lemma}[Monomorphism $\iff$ set bundle]\label{lem:mono-setbundle}
+For $f : \Hom(G,H)$: $f$ is a monomorphism iff $Bf_\div : BG \to BH$ is a set bundle.
+\book{Stated before Definition 5.3.13 (``recall from Corollary 2.17.9(2) that $Uf$ is injective iff $Bf$ is a set bundle'').}
+\usedin{both proofs of Theorem~\ref{thm:cayley} (the first line of each).}
+\task{\textbf{prove in full}:
+\begin{enumerate}[nosep]
+  \item $Uf = c \circ \ap_{Bf}$, where $c(s) :\equiv Bf_\pt\cdot s\cdot Bf_\pt^{-1}$ is an equivalence $(Bf(\sh_G) = Bf(\sh_G)) \to (\sh_H = \sh_H)$ with inverse $t \mapsto Bf_\pt^{-1} \cdot t \cdot Bf_\pt$.
+  \item By Lemma~\ref{lem:fiber-reindex}(3), $(Uf)^{-1}(u) \simeq \ap_{Bf}^{-1}(c^{-1}(u))$. So the fibers of $Uf$ are propositions iff the fibers of $\ap_{Bf}$ at $\sh_G$ are.
+  \item $BG$ is connected, so by Corollary~\ref{cor:fib-ap}(2) with $n = 0$ this holds iff all fibers of $Bf$ are sets.
+\end{enumerate}
+The direction actually used (set bundle $\Rightarrow$ mono) does not even need connectedness. Take $q : Bf(\sh_G) = Bf(\sh_G)$ and apply Construction~\ref{con:fib-ap} with $b :\equiv Bf(\sh_G)$, $z :\equiv (\sh_G, \refl)$, $z' :\equiv (\sh_G, q)$. Then $\ap_{Bf}^{-1}(q) \simeq (z = z')$, which is an identity type in the set $Bf^{-1}(b)$, hence a proposition.}
+\end{lemma}
+
+\noindent\textbf{Target reduction.} To prove Theorem~\ref{thm:cayley}, it suffices to show that for every $S : \Set_{(UG)}$ the fiber
+\[ B\rho_G^{-1}(S) \equiv \sum_{z : BG} \bigl(S = B\rho_G(z)\bigr) \]
+is a set.
+
+\newpage
+%==============================================================================
+\section{$G$-sets, torsors, and the Yoneda lemma (Chapter 5)}\label{sec:torsors}
+%==============================================================================
+
+\begin{definition}[$G$-sets]\label{def:gset}
+A $G$-set is a function $X : BG \to \Set$, with underlying set $X(\sh_G)$. The action of $g : UG$ is $x \cdot g :\equiv \trp^X(g)(x)$. With the HoTT order this is a \emph{right} action: $\trp^X(g \cdot h) = \trp^X(h) \circ \trp^X(g)$, i.e.\ $x \cdot (g \cdot h) = (x \cdot g) \cdot h$. (The book, with the opposite order, gets a left action $g \cdot x$. If you want a left action, use $\trp^X(g^{-1})$.)
+Via Definition~\ref{def:setbundle}, a $G$-set is the same as a set bundle $\fst : \sum_{z : BG} X(z) \to BG$.
+\book{Definition 5.2.1, Lemma 5.2.22 (transitive $\iff$ the bundle has connected total space).}
+\usedin{definition of $\rho_G$, torsors, \S\ref{sec:classical}.}
+\task{understand.}
+\end{definition}
+
+\begin{definition}[The families $\PP_y$]\label{def:Py}
+For $y : BG$, $\PP_y : BG \to \Set$, $\PP_y(z) :\equiv (y = z)$. Each $\PP_y(z)$ is a set because $BG$ is a groupoid. $\PP_{\sh_G}$ is the \emph{principal torsor}. By Lemma~\ref{lem:trp-paths}, for $q : y = z$ the induced equivalence $\PP_q(x) : (y = x) \to (z = x)$ is $p \mapsto q^{-1}\cdot p$.
+\book{Example 5.2.4, Equation (5.2.1), Remark 5.5.5.}
+\usedin{definition of $\rho_G$, Lemma~\ref{lem:yoneda}, \S\ref{sec:fiber-proof}, \S\ref{sec:direct-proof}.}
+\task{prove the transport formula.}
+\end{definition}
+
+\begin{definition}[Torsors]\label{def:torsor}
+\[ \Torsor_G :\equiv \sum_{X : BG \to \Set} \Trunc{\PP_{\sh_G} = X}. \]
+$\Torsor_G$ is a connected groupoid. It is a groupoid by Lemma~\ref{lem:subtype-paths}(2), since $BG \to \Set$ is a groupoid by Lemmas~\ref{lem:closure} and \ref{lem:set-grpd}. It is connected because every element is merely equal to $(\PP_{\sh_G}, |\refl|)$, using Lemma~\ref{lem:subtype-paths}(1). Each $\PP_y$ is a torsor: from $\Trunc{\sh_G = y}$ (connectedness of $BG$) get $\Trunc{\PP_{\sh_G} = \PP_y}$ by applying $\ap_{\PP_-}$.
+This gives the pointed map $\PP_- : BG \ptdto (\Torsor_G, \PP_{\sh_G})$, pointed by $\refl$.
+\book{Definition 5.5.1, Exercise 5.5.2 (torsor $\iff$ free and transitive), Remark 5.5.3, Definition 5.5.4.}
+\usedin{Theorem~\ref{thm:BG-torsor}, the torsor proof.}
+\task{prove that $\Torsor_G$ is a pointed connected groupoid and that $\PP_y$ is a torsor.}
+\end{definition}
+
+\begin{lemma}[Type-theoretic Yoneda]\label{lem:tt-yoneda}
+For $F : X \to \UU$ and $x : X$, evaluation at $\refl_x$ is an equivalence
+\[ \Bigl(\prod_{y : X} (x = y) \to F(y)\Bigr) \;\simeq\; F(x), \]
+with inverse $u \mapsto \bigl(y, p \mapsto \trp^F(p)(u)\bigr)$.
+\book{Exercise 3.5.4.}
+\usedin{an alternative proof of Lemma~\ref{lem:yoneda}.}
+\task{prove (function extensionality + path induction).}
+\end{lemma}
+
+\begin{lemma}[Yoneda for groups]\label{lem:yoneda}
+For all $y, z : BG$, the map $\PP_- : (y = z) \to (\PP_y = \PP_z)$ is an equivalence.
+\book{Lemma 5.5.6 and its footnote (inverse $Q$).}
+\usedin{Theorem~\ref{thm:BG-torsor}.}
+\task{\textbf{prove in full}. For $f : \PP_y = \PP_z$, write $f_x : (y = x) \simeq (z = x)$ for its components (Lemma~\ref{lem:family-paths}) and put $Q(f) :\equiv (f_y(\refl_y))^{-1} : y = z$. Use Lemma~\ref{lem:qinv}:
+\begin{itemize}[nosep]
+  \item $Q(\PP_q) = q$: by Definition~\ref{def:Py}, $\PP_q(y)(\refl_y) = q^{-1}\cdot \refl_y = q^{-1}$.
+  \item $\PP_{Q(f)} = f$: by Lemma~\ref{lem:family-paths} it suffices to show $f_x(p) = f_y(\refl_y) \cdot p$ for all $x$ and $p : y = x$. By Lemma~\ref{lem:naturality} applied to the family of maps $f_{(-)}$, and Lemma~\ref{lem:trp-paths},
+  $f_x(p) = f_x\bigl(\trp^{\PP_y}(p)(\refl_y)\bigr) = \trp^{\PP_z}(p)\bigl(f_y(\refl_y)\bigr) = f_y(\refl_y)\cdot p$.
+\end{itemize}}
+\end{lemma}
+
+\begin{theorem}[$BG$ is the type of torsors]\label{thm:BG-torsor}
+$\PP_- : BG \to \Torsor_G$ is an equivalence.
+\book{Theorem 5.5.7.}
+\usedin{the torsor proof (step~\ref{step:reindex}).}
+\task{prove. Both sides are pointed connected (Definition~\ref{def:torsor}), so by Corollary~\ref{cor:conn-equiv} it suffices that $\ap_{\PP_-} : (\sh_G = \sh_G) \to (\PP_{\sh_G} = \PP_{\sh_G})$ is an equivalence. Paths in $\Torsor_G$ are paths in $BG \to \Set$ by Lemma~\ref{lem:subtype-paths}(1), so this is Lemma~\ref{lem:yoneda}.}
+\end{theorem}
+
+\newpage
+%==============================================================================
+\section{The regular representation}\label{sec:rho}
+%==============================================================================
+
+\begin{lemma}[$\rho_G$ is well defined]\label{lem:rho-def}
+\begin{enumerate}
+  \item For every $z : BG$, $(z = \sh_G)$ is a set and $\Trunc{UG = (z = \sh_G)}$ holds.
+  \item Hence $B\rho_G(z) :\equiv \bigl((z = \sh_G), !\bigr)$ defines $B\rho_G : BG \to \Set_{(UG)}$. Since $B\rho_G(\sh_G) \equiv UG$, it is pointed by $\refl$, giving $\rho_G : \Hom(G, \Sigma_{UG})$.
+  \item $B\rho_G = \PP_-(\sh_G)$, i.e.\ $\rho_G$ is the homomorphism classified by the $G$-set $z \mapsto \PP_z(\sh_G)$.
+\end{enumerate}
+\book{Opening paragraph of \S5.6.}
+\usedin{Theorem~\ref{thm:cayley}.}
+\task{prove. Part 1: $BG$ is a groupoid. For the truncation use connected induction (it is a proposition in $z$; at $z \equiv \sh_G$ use $|\refl|$).}
+\end{lemma}
+
+\begin{lemma}[What $\rho_G$ does to a symmetry]\label{lem:urho}
+Under $U\Sigma_{UG} \simeq (UG \simeq UG)$ (Definition~\ref{def:perm}),
+\[ U\rho_G(g) = (x \mapsto g^{-1} \cdot x) \qquad\text{for } g : UG. \]
+\book{Displayed formula after Remark 5.6.2.}
+\usedin{\S\ref{sec:direct-proof}, \S\ref{sec:classical}.}
+\task{prove. The pointing path is $\refl$, so $U\rho_G(g) = \ap_{B\rho_G}(g)$ (Remark 4.4.4). By Lemma~\ref{lem:idtoeqv-ap}, $\idtoeqv(\ap_{B\rho_G}(g)) = \trp^{\,z \mapsto (z = \sh_G)}(g)$, which is $x \mapsto g^{-1} \cdot x$ by Lemma~\ref{lem:trp-paths}.}
+\end{lemma}
+
+\newpage
+%==============================================================================
+\section{Proof 1: via torsors (the book's proof of Theorem 5.6.1)}\label{sec:torsor-proof}
+%==============================================================================
+
+\begin{enumerate}[label=\textbf{Step \arabic*.}, ref=\arabic*, leftmargin=*]
+  \item \label{step:reduce} \textbf{Reduce to set bundles.} By Lemma~\ref{lem:mono-setbundle}, it suffices that every fiber $B\rho_G^{-1}(S)$, $S : \Set_{(UG)}$, is a set.
+
+  \item \label{step:factor} \textbf{Factor.} Define $\ev_{\sh_G} : \Torsor_G \to \Set_{(UG)}$ by $\ev_{\sh_G}(X, t) :\equiv (X(\sh_G), t')$, where $t' : \Trunc{UG = X(\sh_G)}$ is obtained from $t$ by evaluating at $\sh_G$. Point it by $\refl$, since $\PP_{\sh_G}(\sh_G) \equiv UG$. Then
+  \[
+  \begin{tikzcd}[column sep=huge, row sep=large]
+    BG \arrow[r, "\PP_-", "\simeq"'] \arrow[rd, "B\rho_G"'] & (\Torsor_G, \PP_{\sh_G}) \arrow[d, "\ev_{\sh_G}"] \\
+    & \Set_{(UG)}
+  \end{tikzcd}
+  \]
+  commutes: on the underlying sets, $\ev_{\sh_G}(\PP_z) \equiv \PP_z(\sh_G) \equiv (z = \sh_G) \equiv B\rho_G(z)$, the truncation components agree because they live in a proposition, and both pointing paths are $\refl$.
+
+  \item \label{step:reindex} \textbf{Move to $\ev_{\sh_G}$.} $\PP_-$ is an equivalence (Theorem~\ref{thm:BG-torsor}), so by Lemma~\ref{lem:fiber-reindex}(2)
+  \[ B\rho_G^{-1}(S) \;\simeq\; \ev_{\sh_G}^{-1}(S) \equiv \sum_{(X,t) : \Torsor_G} \bigl(S = \ev_{\sh_G}(X,t)\bigr). \]
+
+  \item \label{step:subtype} \textbf{Embed into pointed maps.} Write $S \equiv (S_0, s)$. Paths in $\Set_{(UG)}$ are paths in $\Set$ (Lemma~\ref{lem:subtype-paths}(1)), so $(S = \ev_{\sh_G}(X,t)) \simeq (S_0 = X(\sh_G))$. Reassociating,
+  \[ \ev_{\sh_G}^{-1}(S) \;\simeq\; \sum_{(X,\varphi) : \sum_{X : BG\to\Set} (S_0 = X(\sh_G))} \Trunc{\PP_{\sh_G} = X}. \]
+  This is a subtype of
+  \[ \sum_{X : BG \to \Set} \bigl(S_0 = X(\sh_G)\bigr) \;\equiv\; \bigl(BG \ptdto (\Set, S_0)\bigr), \]
+  the type of pointed maps (the pointing convention $S_0 = X(\sh_G)$ matches Definition 2.21.1).
+
+  \item \label{step:ptdset} \textbf{Pointed maps form a set.} $BG$ is connected and $\Set$ is a groupoid (Lemma~\ref{lem:set-grpd}), so $BG \ptdto (\Set, S_0)$ is a set (Lemma~\ref{lem:ptd-maps-set}).
+
+  \item \textbf{Conclude.} A subtype of a set is a set (Lemma~\ref{lem:subtype-paths}(2)). So every $\ev_{\sh_G}^{-1}(S)$ is a set, hence every $B\rho_G^{-1}(S)$ is a set, hence $\rho_G$ is a monomorphism. \hfill$\qed$
+\end{enumerate}
+
+\newpage
+%==============================================================================
+\section{Proof 2: computing the fibers (Remark 5.6.2)}\label{sec:fiber-proof}
+%==============================================================================
+
+This proof avoids Theorem~\ref{thm:BG-torsor} and Lemma~\ref{lem:yoneda}.
+
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=*]
+  \item \textbf{Reduce.} By Lemma~\ref{lem:mono-setbundle}, show each fiber over $S \equiv (S_0, s) : \Set_{(UG)}$ is a set.
+
+  \item \textbf{The fiber.} By Lemma~\ref{lem:subtype-paths}(1),
+  \[ B\rho_G^{-1}(S) \equiv \sum_{z : BG} \bigl(S = B\rho_G(z)\bigr) \;\simeq\; \sum_{z:BG} \bigl(S_0 = (z = \sh_G)\bigr). \]
+  The book writes ``$\equiv$'' here; strictly it is this equivalence.
+
+  \item \textbf{Its identity types.} Let $(z_1,\varphi_1)$ and $(z_2,\varphi_2)$ be in the fiber. By univalence, regard $\varphi_i$ as equivalences $S_0 \simeq (z_i = \sh_G)$. By Lemma~\ref{lem:sigma-paths} and Lemma~\ref{lem:trp-paths} (third special case, with $h \equiv B\rho_G$),
+  \[ \bigl((z_1,\varphi_1) = (z_2,\varphi_2)\bigr) \;\simeq\; \sum_{p : z_1 = z_2} \bigl(\varphi_1\cdot\ap_{B\rho_G}(p) = \varphi_2\bigr). \]
+  By Lemma~\ref{lem:idtoeqv-ap}, $\idtoeqv(\ap_{B\rho_G}(p)) = \trp^{\,z\mapsto(z=\sh_G)}(p) = (p^{-1}\cdot{-})$. So the condition is that the triangle
+  \[
+  \begin{tikzcd}[column sep=large, row sep=large]
+    S_0 \arrow[r, "\varphi_1"] \arrow[rd, "\varphi_2"'] & (z_1 = \sh_G) \arrow[d, "p^{-1}\cdot{-}"] \\
+    & (z_2 = \sh_G)
+  \end{tikzcd}
+  \]
+  commutes: $\varphi_2 = (p^{-1}\cdot{-}) \circ \varphi_1$ (as equivalences, using $\idtoeqv(\varphi_1 \cdot \ap_{B\rho_G}(p)) = \idtoeqv(\ap_{B\rho_G}(p)) \circ \idtoeqv(\varphi_1)$).
+
+  \item \textbf{Use connectedness.} The goal ``for all $\varphi_1$, $(z_2,\varphi_2)$, the type $(z_1,\varphi_1) = (z_2,\varphi_2)$ is a proposition'' is a proposition in $z_1$ (Lemma~\ref{lem:closure}(3)). By Lemma~\ref{lem:conn-ind}, we may assume $z_1 \equiv \sh_G$.
+
+  \item \textbf{$p$ is determined.} Evaluate the triangle at $r :\equiv \varphi_1^{-1}(\refl_{\sh_G})$: $\varphi_2(r) = p^{-1}\cdot\refl_{\sh_G} = p^{-1}$, so
+  \[ p = \bigl(\varphi_2(\varphi_1^{-1}(\refl_{\sh_G}))\bigr)^{-1}. \]
+  Any two elements $(p, \alpha)$ and $(p', \alpha')$ of the $\Sigma$-type therefore have $p = p'$. The second components are equalities between equivalences of sets, i.e.\ elements of a proposition. Hence the identity type is a proposition.
+
+  \item \textbf{Conclude.} Every fiber is a set, so $\rho_G$ is a monomorphism. \hfill$\qed$
+\end{enumerate}
+
+\newpage
+%==============================================================================
+\section{Proof 3: the direct proof}\label{sec:direct-proof}
+%==============================================================================
+
+This proof is not in the book's text, but it follows immediately from the formula displayed after Remark 5.6.2. It is the closest to the classical proof.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cayley}]
+$UG$ and $U\Sigma_{UG}$ are sets, so by Lemma~\ref{lem:inj-sets} it suffices that $U\rho_G(g) = U\rho_G(g')$ implies $g = g'$. By Lemma~\ref{lem:urho} and univalence, $U\rho_G(g) = U\rho_G(g')$ gives $g^{-1}\cdot x = g'^{-1}\cdot x$ for all $x : UG$ (function extensionality). Taking $x :\equiv \refl_{\sh_G}$ gives $g^{-1} = g'^{-1}$, hence $g = g'$.
+\end{proof}
+
+\begin{remark}[Where connectedness of $BG$ enters]
+In Proof~1, connectedness is used in Lemma~\ref{lem:ptd-maps-set} and in Theorem~\ref{thm:BG-torsor}. In Proof~2, it is used in Step~4. In Proof~3, it is used only to show that $\rho_G$ is well defined (Lemma~\ref{lem:rho-def}): no reduction to set bundles is needed.
+Proofs~1 and~2 prove a \emph{property} of $B\rho_G$ abstractly. Proof~3 \emph{computes} $U\rho_G$. Proof~1 generalizes: the homomorphism $G \to \Sigma_{X(\sh_G)}$ classified by a $G$-set $X$ is a monomorphism iff the action is faithful.
+\end{remark}
+
+\newpage
+%==============================================================================
+\section{From Theorem 5.6.1 to the classical statement}\label{sec:classical}
+%==============================================================================
+
+Classically, ``every group is isomorphic to a subgroup of a symmetric group'' is proved in two steps: an injective homomorphism $G \hookrightarrow \Sym(G)$ exists, and an injective homomorphism is an isomorphism onto its image. Here are the univalent counterparts.
+
+\begin{definition}[Subgroups]\label{def:sub}
+\[
+\Sub(G) :\equiv \sum_{X : BG \to \Set} X(\sh_G) \times \isTrans(X), \qquad
+\Mono(G) :\equiv \sum_{H : \Group}\sum_{i : \Hom(H,G)} \isMono(i).
+\]
+The \emph{underlying group} of $(X, x) : \Sub(G)$ is $(\Tot(X), (\sh_G, x))$, where $\Tot(X) :\equiv \sum_{z:BG} X(z)$ (it is a pointed connected groupoid by Lemma 5.2.22).
+\book{Definitions 5.3.2, 5.3.4, 5.3.13; Corollary 5.3.21 ($\Mono(G)$ is a set).}
+\task{understand.}
+\end{definition}
+
+\begin{lemma}[Subgroups are monomorphisms]\label{lem:sub-mono}
+The map $\Sub(G) \to \Mono(G)$, $(X, x) \mapsto \bigl((\Tot(X), (\sh_G, x)), \fst\bigr)$ with $\fst$ pointed by $\refl$, is an equivalence. Its inverse sends $(H, i)$ to the transitive $G$-set $z \mapsto Bi^{-1}(z)$ with point $(\sh_H, Bi_\pt)$. \textbf{This inverse needs $Bi$ to be a set bundle}, which is exactly Lemma~\ref{lem:mono-setbundle}.
+\book{Lemma 5.3.18, Exercise 5.3.20.}
+\usedin{Corollary~\ref{cor:classical}.}
+\task{understand the construction; proving it is Exercise 5.3.20.}
+\end{lemma}
+
+\begin{corollary}[Classical Cayley]\label{cor:classical}
+\begin{enumerate}
+  \item $(G, \rho_G) : \Mono(\Sigma_{UG})$, i.e.\ $G$ is a subgroup of $\Sigma_{UG}$ in the book's sense. Equality in $\Mono(K)$ is isomorphism over $K$, so this is ``up to isomorphism'' by construction.
+  \item Under Lemma~\ref{lem:sub-mono}, the corresponding transitive $\Sigma_{UG}$-set is $S \mapsto B\rho_G^{-1}(S)$, based at $(\sh_G, \refl)$. Its underlying group has classifying type $\sum_{S : \Set_{(UG)}} B\rho_G^{-1}(S) \simeq BG$ (Construction 2.25.6). Classically, this $\Sigma_{UG}$-set is the coset set $\Sym(UG)/\rho(G)$.
+  \item On symmetries: since $U\rho_G$ is injective, each fiber $(U\rho_G)^{-1}(\pi)$ is a proposition, so
+  \[ \Im(U\rho_G) :\equiv \sum_{\pi : U\Sigma_{UG}} (U\rho_G)^{-1}(\pi) \]
+  is a \emph{subset} of $\Sym(UG)$ (no truncation needed; compare Definition 2.17.11). It contains $\mathrm{id}$ and is closed under composition and inverses (Lemma 4.4.6). The corestriction $UG \to \Im(U\rho_G)$ is a bijection that preserves multiplication, where $\Sym(UG)$ carries the multiplication induced by concatenation in $U\Sigma_{UG}$, i.e.\ diagrammatic composition $\sigma \mathbin{;} \tau :\equiv \tau \circ \sigma$. So
+  \[ UG \;\cong\; \Im(U\rho_G) = \{\, x \mapsto g^{-1}\cdot x \mid g : UG \,\} \;\le\; \Sym(UG), \]
+  the classical statement for the abstract group $UG$ (Lemma 4.3.3).
+  \item By Exercise 5.6.4, $\pi \in \Im(U\rho_G)$ iff $\pi(g \cdot g') = \pi(g)\cdot g'$ for all $g, g'$. These are the permutations commuting with right multiplication, i.e.\ the left multiplications. (In the book's order the roles of left and right are exchanged.)
+\end{enumerate}
+\book{Discussion after Remark 5.6.2; Remark 5.6.3; Exercise 5.6.4. That every abstract group is $UG$ for some $G$ is proved later in the book (\S7.4, via abstract torsors).}
+\task{prove 3; understand 1, 2, 4.}
+\end{corollary}
+
+\begin{remark}[Left versus right]
+In this document's order, $UG$ multiplies by $g \cdot h$ (``first $g$, then $h$'') and $\Sym(UG)$ by diagrammatic composition $\mathbin{;}$, and $U\rho_G$ is $g \mapsto \lambda_g :\equiv (x \mapsto g^{-1} \cdot x)$. It is a homomorphism: $\lambda_{g \cdot h}(x) = h^{-1} g^{-1} x = \lambda_h(\lambda_g(x))$, i.e.\ $\lambda_{g\cdot h} = \lambda_g \mathbin{;} \lambda_h$.
+The classical Cayley map is $g \mapsto (x \mapsto g x)$, a homomorphism into $(\Sym(UG), \circ)$. The two are related by inverting permutations, $(\Sym, \mathbin{;}) \cong (\Sym, \circ)$, $\sigma \mapsto \sigma^{-1}$, and $\lambda_g^{-1} = (x \mapsto g x)$. So the classical map is exactly $U\rho_G$ followed by this isomorphism.
+In the book's order everything is mirrored: the map reads $x \mapsto x g^{-1}$ and is conjugate to $x \mapsto g x$ by the inversion bijection of $UG$. The choice of $B\rho_G(z) :\equiv (z = \sh_G)$ is forced by wanting the factorization triangle in Proof~1 to commute with both maps pointed by $\refl$ (footnote after Remark 5.6.2).
+\end{remark}
+
+\newpage
+%==============================================================================
+\section{The dependency graph}
+%==============================================================================
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.74, every node/.style={transform shape},
+  box/.style={rectangle, rounded corners=5pt, draw=black!60, fill=white, line width=0.7pt, inner sep=4pt, align=center, font=\footnotesize, text width=3.3cm},
+  t0/.style={box, draw=red!80!black, fill=red!10, line width=1.1pt},
+  t1/.style={box, draw=amber!80!black, fill=amber!10},
+  t2/.style={box, draw=blue!80!black, fill=blue!10},
+  t3/.style={box, draw=purple!80!black, fill=purple!10},
+  arr/.style={-{Stealth[scale=0.9]}, draw=black!60, line width=0.6pt},
+  alt/.style={arr, dashed}
+]
+  % Row 0
+  \node[t0] (Cay) at (9,17) {\textbf{Thm 5.6.1 (Cayley)}\\$\isMono(\rho_G)$};
+  % Row 1: proof architecture
+  \node[t1] (Red) at (0,14) {\textbf{Mono $\iff$ set bundle}\\(remark before Def 5.3.13)};
+  \node[t1] (P1)  at (6,14) {\textbf{Proof 1 (torsors)}\\$B\rho_G = \ev_{\sh_G}\circ\PP_-$};
+  \node[t1] (P2)  at (12,14) {\textbf{Proof 2 (Rem 5.6.2)}\\fiber computation};
+  \node[t1] (P3)  at (18,14) {\textbf{Proof 3 (direct)}\\$U\rho_G(g) = g^{-1}\cdot({-})$};
+  % Row 2
+  \node[t2] (Def5313) at (0,11) {\textbf{Def 5.3.13, 4.4.3, 4.4.5}\\mono, $Uf = \Omega Bf$};
+  \node[t2] (Thm557)  at (4.5,11) {\textbf{Thm 5.5.7}\\$BG \simeq \Torsor_G$};
+  \node[t2] (L4412)   at (9,11) {\textbf{Lem 4.4.12 + fn 20}\\$X \ptdto Y$ is a set};
+  \node[t2] (Rho)     at (13.5,11) {\textbf{\S5.6 opening}\\$\rho_G$ well defined, $U\rho_G$};
+  \node[t2] (Grp)     at (18,11) {\textbf{Def 4.2.8--4.2.11, Ex 4.2.20}\\$UG$, $\Sigma_S$};
+  % Row 3
+  \node[t3] (C2179) at (0,8) {\textbf{Cor 2.17.9}\\(2) fibers vs $\ap$\\(4) equiv.\ on loops};
+  \node[t2] (L556)  at (4.5,8) {\textbf{Lem 5.5.6}\\Yoneda for groups};
+  \node[t2] (Tors)  at (9,8) {\textbf{Def 5.5.1, 5.5.4}\\$\Torsor_G$ conn.\ groupoid};
+  \node[t2] (Gset)  at (13.5,8) {\textbf{Def 5.2.1, Ex 5.2.4}\\$G$-sets, $\PP_y$, Rem 5.5.5};
+  \node[t3] (Ptd)   at (18,8) {\textbf{Constr 2.21.8}\\paths of pointed maps};
+  % Row 4
+  \node[t3] (C2177) at (0,5) {\textbf{Constr 2.17.7}\\Lem 2.17.8};
+  \node[t3] (Conn)  at (4.5,5) {\textbf{Def 2.16.8, Ex 2.16.9}\\connected induction};
+  \node[t3] (Sub)   at (9,5) {\textbf{Lem 2.20.4, Cor 2.20.12}\\subtypes};
+  \node[t3] (SetG)  at (13.5,5) {\textbf{Lem 2.22.1}\\$\Set$ is a groupoid};
+  \node[t3] (Reix)  at (18,5) {\textbf{Ex 2.9.12}\\reindexing fibers};
+  % Row 5
+  \node[t3] (Sig)   at (0,2) {\textbf{Lem 2.10.3}\\paths in $\Sigma$};
+  \node[t3] (Trp)   at (4.5,2) {\textbf{Constr 2.14.3}\\transport in $=$};
+  \node[t3] (Hlev)  at (9,2) {\textbf{\S2.15}\\levels, closure};
+  \node[t3] (UA)    at (13.5,2) {\textbf{Prin 2.13.2, 2.9.18}\\univalence, funext};
+  \node[t3] (Contr) at (18,2) {\textbf{Lem 2.9.10, Constr 2.9.9}\\contraction, qinv};
+
+  % into Cayley
+  \draw[arr] (Red) -- (Cay);
+  \draw[arr] (P1) -- (Cay);
+  \draw[alt] (P2) -- (Cay);
+  \draw[alt] (P3) -- (Cay);
+  % row 2 -> row 1
+  \draw[arr] (Red) -- (P1);
+  \draw[arr] (Thm557) -- (P1);
+  \draw[arr] (L4412) -- (P1);
+  \draw[arr] (Rho) -- (P1);
+  \draw[alt] (Rho) -- (P2);
+  \draw[alt] (Rho) -- (P3);
+  \draw[arr] (Def5313) -- (Red);
+  \draw[arr] (Grp) -- (Rho);
+  % row 3 -> row 2
+  \draw[arr] (C2179) -- (Def5313);
+  \draw[arr] (C2179) -- (Thm557);
+  \draw[arr] (L556) -- (Thm557);
+  \draw[arr] (Tors) -- (Thm557);
+  \draw[arr] (Gset) -- (Rho);
+  \draw[arr] (Ptd) -- (L4412);
+  % row 4 -> row 3
+  \draw[arr] (C2177) -- (C2179);
+  \draw[arr] (Conn) -- (C2179);
+  \draw[arr] (Conn) -- (L4412);
+  \draw[arr] (Sub) -- (Tors);
+  \draw[arr] (SetG) -- (Tors);
+  \draw[arr] (SetG) -- (L4412);
+  \draw[arr] (Gset) -- (Tors);
+  \draw[arr] (Gset) to[bend left=14] (L556);
+  % row 5 -> row 4
+  \draw[arr] (Sig) -- (C2177);
+  \draw[arr] (Trp) -- (C2177);
+  \draw[arr] (Trp) -- (Gset);
+  \draw[arr] (Hlev) -- (Sub);
+  \draw[arr] (UA) -- (SetG);
+  \draw[arr] (UA) -- (Ptd);
+  \draw[arr] (UA) to[bend left=10] (L556);
+  \draw[arr] (Contr) -- (Reix);
+  \draw[arr] (Contr) to[bend right=8] (L556);
+\end{tikzpicture}
+\caption{Dependencies of Theorem 5.6.1. Solid arrows: the book's proof (Proof~1). Dashed arrows: the alternative proofs (Remark 5.6.2 and the direct computation). Ex 2.9.12 (reindexing) is used in Proof~1, Step~3, and in Lemma~\ref{lem:mono-setbundle}.}
+\end{figure}
+
+\newpage
+%==============================================================================
+\section{Checklist}
+%==============================================================================
+
+``Prove'' means you should be able to write the proof yourself. ``Use'' means you should understand the statement and know when it applies.
+
+{\footnotesize
+\begin{longtable}{@{}p{0.5cm}p{3.3cm}p{6.0cm}p{3.4cm}p{1.2cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Book ref} & \textbf{Statement} & \textbf{Needed for} & \textbf{Task}\\ \midrule
+\endhead
+1 & \S2.5, Def 2.6.1 & path algebra, $\ap$, transport & everything & Prove\\
+2 & Lem 2.10.3 & paths in $\Sigma$-types & 7, 22 & Prove\\
+3 & Constr 2.14.3, Ex 2.14.4 & transport in identity families & 7, 18, 21, 22 & Prove\\
+4 & (path induction) & transport commutes with fiberwise maps & 18 & Prove\\
+5 & Constr 2.9.9 & quasi-inverse $\Rightarrow$ equivalence & 18 & Use\\
+6 & Lem 2.9.10, Cor 2.9.11, Ex 2.9.12 & contraction; reindexing fibers along equivalences & 15, Proof 1 & Prove\\
+7 & Constr 2.17.7 & $(z = z') \simeq \ap_f^{-1}(p^{-1}\cdot p')$ & 8, 9 & Prove\\
+8 & Lem 2.17.8 + footnote & injection $\iff$ $\ap$ equivalences; injections between sets & 9, Proof 3 & Prove\\
+9 & Cor 2.17.9(1),(2) & fibers $(n{+}1)$-types $\iff$ fibers of $\ap$ are $n$-types & 15 & \textbf{Prove ($n=0$)}\\
+10 & Cor 2.17.9(3),(4) & equivalence of connected types via loops & 19 & Use\\
+11 & Def 2.16.1, 2.16.8, Ex 2.16.9 & truncation, connectedness, connected induction & 9, 13, 19, Proof 2 & Prove\\
+12 & \S2.15, Lem 2.20.4, Cor 2.20.12 & levels, closure, subtypes & everywhere & Prove\\
+13 & Lem 2.22.1, Lem 3.3.2 & $\Set$ is a groupoid & 14, 17, Proof 1 & Prove\\
+14 & Constr 2.21.8, Lem 4.4.12 + fn 20 & pointed maps conn.\ $\to$ grpd form a set & Proof 1 & \textbf{Prove}\\
+15 & Def 5.3.13 + Cor 2.17.9(2) & mono $\iff$ $B f$ set bundle & Proofs 1, 2 & \textbf{Prove}\\
+16 & Prin 2.9.18, 2.13.2 & funext, univalence & 13, 14, 18 & Use\\
+17 & Def 5.5.1, Rem 5.5.3, Def 5.5.4 & $\Torsor_G$ connected groupoid, $\PP_y$ torsors & 19, Proof 1 & Prove\\
+18 & Lem 5.5.6 (Ex 3.5.4) & Yoneda: $(y = z) \simeq (\PP_y = \PP_z)$ & 19 & \textbf{Prove}\\
+19 & Thm 5.5.7 & $\PP_- : BG \simeq \Torsor_G$ & Proof 1 & Prove\\
+20 & Def 4.2.8--4.2.11, Ex 4.2.20, Def 4.4.3--4.4.7 & groups, $UG$, $\Sigma_S$, $Uf$, Lem 4.4.6 & everything & Prove 4.4.6\\
+21 & \S5.6 opening, formula after Rem 5.6.2 & $\rho_G$ well defined; $U\rho_G(g) = g^{-1}({-})$ & Proofs 1--3 & Prove\\
+22 & Rem 5.6.2 & fiber proof & alternative & Prove\\
+23 & Thm 5.6.1 & Cayley (torsor proof) & target & \textbf{Prove}\\
+24 & Def 5.3.2, 5.3.4, Lem 5.3.18, Ex 5.6.4 & subgroups $=$ monos; classical reading & interpretation & Use\\
+\bottomrule
+\end{longtable}
+}
+
+\newpage
+%==============================================================================
+\section{Study sequence}
+%==============================================================================
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.0cm}p{2.3cm}p{6.6cm}p{3.6cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Sections} & \textbf{Essential results} & \textbf{Can skip} \\ \midrule
+\textbf{1. Paths} & \S2.5--2.10, \S2.14 & path algebra, $\ap$, transport, fibers, Lemma 2.9.10, Construction 2.9.9, Exercise 2.9.12, Lemma 2.10.3, Construction 2.14.3 & natural numbers, finite sets \\ \addlinespace
+\textbf{2. Levels} & \S2.13, \S2.15--2.17, \S2.20--2.22 & univalence, funext, closure of levels, connected induction (Ex 2.16.9), \textbf{Construction 2.17.7, Lemma 2.17.8, Corollary 2.17.9}, subtypes (Lemma 2.20.4, Cor 2.20.12), pointed maps (Construction 2.21.8), $\Set$ is a groupoid (Lemma 2.22.1) & LEM (\S2.18), replacement (\S2.19), set quotients \\ \addlinespace
+\textbf{3. Bundles} & \S2.25, \S3.3 & Construction 2.25.6, Definition 3.3.1; Exercise 3.5.4 (TT Yoneda) & the circle beyond Exercise 3.5.4 \\ \addlinespace
+\textbf{4. Groups} & \S4.2, \S4.4 & groups, $UG$, $\Sigma_S$, $Uf$, Lemma 4.4.6, \textbf{Lemma 4.4.12 + footnote 20} & \S4.3 (except Lemma 4.3.3), \S4.5--4.7 \\ \addlinespace
+\textbf{5. Actions} & \S5.2, \S5.3, \S5.5 & $G$-sets, $\PP_y$, transitivity (Lemma 5.2.22), subgroups and monomorphisms (Def 5.3.13, Lemma 5.3.18), torsors, \textbf{Lemma 5.5.6, Theorem 5.5.7} & \S5.4, \S5.5.8 onwards \\ \addlinespace
+\textbf{6. Cayley} & \S5.6 & $\rho_G$, Theorem 5.6.1, Remark 5.6.2, Exercise 5.6.4 & \S5.7 \\ \bottomrule
+\end{tabular}
+\caption{Forward curriculum for Theorem 5.6.1.}
+\end{table}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Step \arabic*:}]
+  \item \textbf{Path algebra.} Prove items 1--4 and 6 of the checklist. Everything later is path induction plus these.
+  \item \textbf{The bridge.} Prove Construction 2.17.7 and Corollary 2.17.9 for $n = 0$, then Lemma~\ref{lem:mono-setbundle}. After this step you know \emph{why} Cayley reduces to a set-bundle statement.
+  \item \textbf{Levels.} Prove that subtypes of sets are sets, that $\Set$ is a groupoid, and Lemma 4.4.12 with footnote 20.
+  \item \textbf{Groups as spaces.} Work through $UG$, $\Sigma_S$, $Uf$ and Lemma 4.4.6. Do the direct proof (\S\ref{sec:direct-proof}) as a sanity check.
+  \item \textbf{Torsors.} Prove that $\Torsor_G$ is a connected groupoid, Lemma 5.5.6 and Theorem 5.5.7.
+  \item \textbf{Assemble.} Write out Proof~1, then Proof~2, and compare where connectedness is used. Finish with \S\ref{sec:classical}.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dotpm": {
+      "type": "http",
+      "url": "http://localhost:27233/mcp",
+      "headersHelper": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/dotpm-headers.ps1"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+name: cayley-agda
+include: src
+flags: --without-K --exact-split
